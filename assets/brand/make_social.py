@@ -69,10 +69,11 @@ def bounds(cells):
     return min(xs), min(ys), max(xs) + 1, max(ys) + 1
 
 
-def paint(canvas, cells, scale, top):
-    """Paint cells at a scale, centred horizontally, upper edge at top."""
+def paint(canvas, cells, scale, top, shadow=0):
+    """Paint cells at a scale, upper edge at top, centred horizontally on what the eye sees:
+    `shadow` cells of extrusion on the right are left out of the width."""
     x0, y0, x1, _ = bounds(cells)
-    left = (len(canvas[0]) // 3 - (x1 - x0) * scale) // 2
+    left = (len(canvas[0]) // 3 - (x1 - x0 - shadow) * scale) // 2
     for (x, y), colour in cells.items():
         r, g, b = mb.rgb(colour)
         px, py = left + (x - x0) * scale, top + (y - y0) * scale
@@ -100,17 +101,17 @@ def png(canvas):
 
 def build(path=HERE / "social-preview.png"):
     blocks = [
-        (word_mark(), MARK_SCALE, 0),
-        (text_cells(TAGLINE, TAGLINE_COLOUR), TEXT_SCALE, GAP_MARK_TEXT),
-        (text_cells(LINE2, LINE2_COLOUR), LINE2_SCALE, GAP_TEXT_LINE2),
+        (word_mark(), MARK_SCALE, 0, mb.DEPTH),
+        (text_cells(TAGLINE, TAGLINE_COLOUR), TEXT_SCALE, GAP_MARK_TEXT, 0),
+        (text_cells(LINE2, LINE2_COLOUR), LINE2_SCALE, GAP_TEXT_LINE2, 0),
     ]
-    heights = [(bounds(c)[3] - bounds(c)[1]) * s for c, s, _ in blocks]
-    total = sum(heights) + sum(g for _, _, g in blocks)
+    heights = [(bounds(c)[3] - bounds(c)[1]) * s for c, s, _, _ in blocks]
+    total = sum(heights) + sum(g for _, _, g, _ in blocks)
     top = (HEIGHT - total) // 2
     canvas = blank(WIDTH, HEIGHT)
-    for (cells, scale, gap), h in zip(blocks, heights):
+    for (cells, scale, gap, shadow), h in zip(blocks, heights):
         top += gap
-        paint(canvas, cells, scale, top)
+        paint(canvas, cells, scale, top, shadow)
         top += h
     path.write_bytes(png(canvas))
     return path
