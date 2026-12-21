@@ -222,7 +222,7 @@ Last tested with Claude Code 2.1.353. If signpost stopped working after an updat
 - **The skill catalog** covers your personal skills, project skills from the working folder up to the Git root, the skills of enabled plugins and old commands in `.claude/commands/`. Skills built into Claude Code are left out on purpose.
 - **The control desk** reads `claude agents --json` (documented) and your local chat logs, with the fallbacks under [What it reads, and when](#what-it-reads-and-when).
 
-Measured on a Mac with 19 skills (December 2026): each hook run takes about 50 ms. At chat start it adds about 5,000 characters without a map and about 6,900 with a 1,800-character map. Each message adds about 130 characters.
+**Speed and context cost.** Measured in December 2026 on a Mac with an Apple M3 Max and Python 3.14, with `tests/timing.py`: the hook started as its own process the way Claude Code starts it, so Python's start counts (alone about 16 ms), median of 50 runs, with made-up skills (descriptions of about 200 characters) and made-up transcripts of 6 MB and 325 MB (the last line 24 MB). A hook run takes 35 to 55 ms; only a chat start with 100 skills and a personal map takes about 75 ms. The transcript's size makes no difference, since the hook reads only its last 400 KB. In Claude's context, the skill's description in the skill list is 195 characters (about 55 tokens). At every chat start, resume, `/clear` and compaction the rules come in once, with your typed skills and your map: about 4,200 characters (about 1,300 tokens) without typed skills, 5,000 (about 1,550 tokens) with 20 skills of which 5 are typed and 7,000 (about 2,200 tokens) with a 1,800-character map on top. More typed skills are shortened to their names, so a chat start never adds more than 9,000 characters (about 2,800 tokens); 100 skills with 25 typed came to 8,100 (about 2,550 tokens). Each message adds 131 characters (about 45 tokens), short replies such as `ok` and typed commands nothing. Once a chat passes 150,000 tokens, one message adds a note of about 100 characters (about 30 tokens) on top, again every 50,000 tokens, unless baton is enabled. Answers to a 🪧 signpost question add nothing. Tokens were counted with Anthropic's token counting API for Claude Opus 5.5.
 
 ## Tests
 
@@ -231,6 +231,14 @@ python3 -m pytest tests
 ```
 
 Contract tests for the hooks and scripts, in throwaway folders: valid output within the size limit, silence where it belongs, broken files and logs, the skill list, the map check, learning and speed. They need pytest (`python3 -m pip install pytest`), or run them without installing anything with `uv run --with pytest python -m pytest tests`.
+
+To measure the hook's speed and context cost on your own machine (about a minute, needs about 350 MB of free disk space for a while):
+
+```
+python3 tests/timing.py
+```
+
+`--show` also prints every text signpost adds to the context, `--runs 20` is faster.
 
 `python3 tests/scenes/run_scenes.py` runs scene tests with Claude itself, using example skills in `tests/scenes/skills`, one Claude Agent SDK session per turn via [uv](https://docs.astral.sh/uv/). Each session runs in a fresh temp folder with its own empty Claude config, so nothing of yours gets in or is written. The runs need an API key (`ANTHROPIC_API_KEY` or `--key-file`, default `~/.config/signpost-scenes/key`) and are billed as API usage, never to a Claude subscription.
 
