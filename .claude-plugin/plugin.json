@@ -1,0 +1,21 @@
+{
+  "name": "signpost",
+  "version": "0.3.4",
+  "description": "The one skill to remember. Suggests the right skill at the moments that matter, asks before heavy skills, checks requests that skip a step and oversees every open Claude Code window.",
+  "author": {
+    "name": "ferbasag"
+  },
+  "homepage": "https://github.com/ferbasag/signpost",
+  "repository": "https://github.com/ferbasag/signpost",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "routing",
+    "workflow",
+    "sessions",
+    "hooks"
+  ],
+  "network": {
+    "hosts": []
+  }
+}

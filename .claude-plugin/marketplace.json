@@ -1,0 +1,14 @@
+{
+  "name": "signpost",
+  "owner": {
+    "name": "ferbasag"
+  },
+  "description": "signpost: suggests the right skill at the moments that matter, and asks before heavy ones.",
+  "plugins": [
+    {
+      "name": "signpost",
+      "source": "./",
+      "description": "The one skill to remember: the right skill at the right moment, asking before heavy ones."
+    }
+  ]
+}
