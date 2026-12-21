@@ -222,7 +222,23 @@ Last tested with Claude Code 2.1.353. If signpost stopped working after an updat
 - **The skill catalog** covers your personal skills, project skills from the working folder up to the Git root, the skills of enabled plugins and old commands in `.claude/commands/`. Skills built into Claude Code are left out on purpose.
 - **The control desk** reads `claude agents --json` (documented) and your local chat logs, with the fallbacks under [What it reads, and when](#what-it-reads-and-when).
 
-**Speed and context cost.** Measured in December 2026 on a Mac with an Apple M3 Max and Python 3.14, with `tests/timing.py`: the hook started as its own process the way Claude Code starts it, so Python's start counts (alone about 16 ms), median of 50 runs, with made-up skills (descriptions of about 200 characters) and made-up transcripts of 6 MB and 325 MB (the last line 24 MB). A hook run takes 35 to 55 ms; only a chat start with 100 skills and a personal map takes about 75 ms. The transcript's size makes no difference, since the hook reads only its last 400 KB. In Claude's context, the skill's description in the skill list is 195 characters (about 55 tokens). At every chat start, resume, `/clear` and compaction the rules come in once, with your typed skills and your map: about 4,200 characters (about 1,300 tokens) without typed skills, 5,000 (about 1,550 tokens) with 20 skills of which 5 are typed and 7,000 (about 2,200 tokens) with a 1,800-character map on top. More typed skills are shortened to their names, so a chat start never adds more than 9,000 characters (about 2,800 tokens); 100 skills with 25 typed came to 8,100 (about 2,550 tokens). Each message adds 131 characters (about 45 tokens), short replies such as `ok` and typed commands nothing. Once a chat passes 150,000 tokens, one message adds a note of about 100 characters (about 30 tokens) on top, again every 50,000 tokens, unless baton is enabled. Answers to a 🪧 signpost question add nothing. Tokens were counted with Anthropic's token counting API for Claude Opus 5.5.
+**Speed and context cost.** Measured in December 2026 with `tests/timing.py` on a Mac with an Apple M3 Max and Python 3.14: the hook started as its own process the way Claude Code starts it, so Python's start counts, median of 50 runs, with made-up skills (descriptions of about 200 characters) and made-up transcripts of 6 MB and 325 MB (the last line 24 MB). Tokens were counted with Anthropic's token counting API for Claude Opus 5.5.
+
+| Case | Time | Characters | Tokens |
+|---|---|---|---|
+| Python start alone, for comparison | about 16 ms | | |
+| Each hook run, with either transcript (the hook reads only its last 400 KB, so size makes no difference) | 35 to 55 ms | | |
+| Chat start with 100 skills and a personal map | about 75 ms | | |
+| Skill description in the skill list | | 195 | about 55 |
+| Chat start, resume, `/clear` or compaction, once: the rules, without typed skills | | about 4,200 | about 1,300 |
+| The same with 20 skills, 5 of them typed | | 5,000 | about 1,550 |
+| The same plus a 1,800-character map | | 7,000 | about 2,200 |
+| The same with 100 skills, 25 of them typed | | 8,100 | about 2,550 |
+| The same at most (more typed skills are shortened to their names) | | 9,000 | about 2,800 |
+| Each message | | 131 | about 45 |
+| Short reply such as `ok`, typed command | | 0 | 0 |
+| Note on top of one message once a chat passes 150,000 tokens, again every 50,000 tokens, unless baton is enabled | | about 100 | about 30 |
+| Answer to a 🪧 signpost question | | 0 | 0 |
 
 ## Tests
 
